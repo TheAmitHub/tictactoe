@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Tic Tac Toe</title>
+
+    <style>
+
+        /* ==========================
+           RESET
+        ========================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+
+            min-height: 100dvh;
+
+            background: linear-gradient(
+                135deg,
+                #3b0764,
+                #6007a0,
+                #2c648a
+            );
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 8px;
+
+            overflow: hidden;
+        }
+
+
+        /* ==========================
+           MAIN CONTAINER
+        ========================== */
+
+        .container {
+
+            width: min(100%, 480px);
+
+            height: min(100dvh, 850px);
+
+            background: rgba(255,255,255,0.08);
+
+            border-radius: 22px;
+
+            padding: 14px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: flex-start;
+
+gap: 54px;
+
+            align-items: center;
+
+            overflow: hidden;
+        }
+
+
+        /* ==========================
+           TITLE
+        ========================== */
+
+        h1 {
+
+            color: rgb(20, 193, 236);
+
+            font-size: clamp(
+                1.5rem,
+                5vw,
+                2rem
+            );
+
+            letter-spacing: 1.5px;
+
+            text-align: center;
+        }
+
+
+        /* ==========================
+           PLAYER BOXES
+        ========================== */
+
+        .player-box {
+
+            width: min(260px, 80vw);
+
+            height: 48px;
+
+            background: white;
+
+            color: #222;
+
+            border-radius: 12px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-size: 1rem;
+
+            font-weight: bold;
+
+            transition: 0.3s ease;
+        }
+
+
+        /* ==========================
+           WINNER STATE
+        ========================== */
+
+        .winner-box {
+
+            background: #00c853 !important;
+
+            color: white !important;
+        }
+
+
+        /* ==========================
+           DRAW STATE
+        ========================== */
+
+        .draw-box {
+
+            background: #ffc107 !important;
+
+            color: black !important;
+        }
+
+
+        /* ==========================
+           BOARD WRAPPER
+        ========================== */
+
+        .board-wrapper {
+
+            flex: 1;
+
+            width: 100%;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+        }
+
+
+        /* ==========================
+           GAME BOARD
+        ========================== */
+
+        .grid {
+
+            width: min(82vw, 380px);
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 8px;
+        }
+
+
+        .cell {
+
+            aspect-ratio: 1;
+
+            background: #88d7f1;
+
+            border-radius: 14px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-size: clamp(
+                2.3rem,
+                10vw,
+                4rem
+            );
+
+            font-weight: bold;
+
+            user-select: none;
+
+            cursor: pointer;
+
+            transition: 0.2s ease;
+        }
+
+
+        .cell:active {
+
+            transform: scale(0.95);
+        }
+
+
+        .clicked-x {
+
+            background: #d8f007;
+
+            color: white;
+        }
+
+
+        .clicked-o {
+
+            background: #1fe23f;
+
+            color: white;
+        }
+
+
+        /* ==========================
+           BUTTON
+        ========================== */
+
+.button {
+
+    margin-top: 10px;
+
+    padding: 10px 22px;
+
+    min-width: 150px;
+
+    border: none;
+
+    border-radius: 14px;
+
+    background: #3b0764;
+
+    color: white;
+
+    font-size: 0.95rem;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+.button:hover {
+
+    background: #6007a0;
+}
+
+.button:active {
+
+    transform: scale(0.96);
+}
+
+
+        /* ==========================
+           SMALL HEIGHT DEVICES
+        ========================== */
+
+        @media (max-height: 700px) {
+
+            .container {
+
+                padding: 10px;
+            }
+
+            .player-box {
+
+                height: 42px;
+            }
+
+            .grid {
+
+                width: min(75vw, 320px);
+            }
+
+            .button {
+
+                padding: 10px 20px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>TIC TAC TOE</h1>
+
+
+        <!-- PLAYER 1 -->
+
+        <div
+            class="player-box"
+            id="player1">
+
+            Player 1
+
+        </div>
+
+
+        <!-- GAME BOARD -->
+
+        <div class="board-wrapper">
+
+            <div
+                class="grid"
+                id="grid">
+
+            </div>
+
+        </div>
+
+
+        <!-- PLAYER 2 -->
+
+        <div
+            class="player-box"
+            id="player2">
+
+            Player 2
+
+        </div>
+
+
+        <!-- START / NEW GAME BUTTON -->
+
+        <button
+            id="newGame"
+            class="button">
+
+            Start Game
+
+        </button>
+
+    </div>
+    <audio id="tapSound" src="tap.mp3.mp3" preload="auto"></audio>
+
+    <audio id="winnerSound" src="winner_sound.mp3" preload="auto"></audio>
+
+
+    <!-- =====================================
+         END OF PART 1
+         PASTE PART 2 BELOW THIS LINE
+    ====================================== -->
+
+        <!-- =====================================
+         START OF PART 2 (JAVASCRIPT)
+    ====================================== -->
+
+<script>
+/* ==========================
+   DOM REFERENCES
+========================== */
+
+const grid = document.getElementById("grid");
+const btn = document.getElementById("newGame");
+
+const player1Box = document.getElementById("player1");
+const player2Box = document.getElementById("player2");
+
+const tapSound = document.getElementById("tapSound");
+const winnerSound = document.getElementById("winnerSound");
+
+/* ==========================
+   GAME STATE
+========================== */
+
+let currentPlayer = "X";
+let gameActive = true;
+let gameStarted = false;
+
+let celebrationInterval = null;
+let balloons = [];
+
+let audioLock = false;
+
+let board = ["","","","","","","","",""];
+
+/* ==========================
+   INIT
+========================== */
+
+renderBoard();
+
+/* ==========================
+   RENDER BOARD
+========================== */
+
+function renderBoard() {
+
+    grid.innerHTML = "";
+
+    board.forEach((value, index) => {
+
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.textContent = value;
+
+        if (value === "X") cell.classList.add("clicked-x");
+        else if (value === "O") cell.classList.add("clicked-o");
+
+        cell.addEventListener("click", () => handleCellClick(index));
+
+        grid.appendChild(cell);
+    });
+}
+
+/* ==========================
+   CLICK HANDLER
+========================== */
+
+function handleCellClick(index) {
+
+    if (board[index] !== "" || !gameActive) return;
+
+    if (!gameStarted) {
+        gameStarted = true;
+        btn.textContent = "New Game";
+    }
+
+    board[index] = currentPlayer;
+
+    tapSound.currentTime = 0;
+    tapSound.play().catch(() => {});
+
+    checkWinner();
+
+    if (gameActive) {
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+    }
+
+    renderBoard();
+}
+
+/* ==========================
+   WIN CHECK
+========================== */
+
+function checkWinner() {
+
+    const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    for (const [a,b,c] of winPatterns) {
+
+        if (
+            board[a] !== "" &&
+            board[a] === board[b] &&
+            board[a] === board[c]
+        ) {
+
+            gameActive = false;
+
+            if (board[a] === "X") {
+                player1Box.textContent = "🏆 Player 1 Wins!";
+                player1Box.classList.add("winner-box");
+            } else {
+                player2Box.textContent = "🏆 Player 2 Wins!";
+                player2Box.classList.add("winner-box");
+            }
+
+            playWinnerSound();
+
+            startCelebration();
+            setTimeout(stopCelebration, 5000);
+
+            return;
+        }
+    }
+
+    if (!board.includes("")) {
+
+        gameActive = false;
+
+        player1Box.textContent = "🤝 Draw Match";
+        player2Box.textContent = "🤝 Draw Match";
+
+        player1Box.classList.add("draw-box");
+        player2Box.classList.add("draw-box");
+    }
+}
+
+/* ==========================
+   WINNER SOUND SAFE
+========================== */
+
+function playWinnerSound() {
+
+    if (audioLock) return;
+    audioLock = true;
+
+    try {
+        winnerSound.pause();
+        winnerSound.currentTime = 0;
+        winnerSound.volume = 1;
+
+        const p = winnerSound.play();
+        if (p !== undefined) {
+            p.catch(() => {});
+        }
+    } catch (e) {}
+}
+
+/* ==========================
+   CELEBRATION
+========================== */
+
+function startCelebration() {
+
+    celebrationInterval = setInterval(() => {
+
+        createFirework();
+
+        if (Math.random() < 0.4) {
+            createBalloon();
+        }
+
+    }, 180);
+}
+
+function stopCelebration() {
+
+    clearInterval(celebrationInterval);
+    celebrationInterval = null;
+
+    balloons.forEach(b => b.remove());
+    balloons = [];
+}
+
+/* ==========================
+   FIREWORK
+========================== */
+
+function createFirework() {
+
+    const count = 10;
+    const colors = ["#ff0040","#ffcc00","#00ffcc","#7c4dff","#00e676"];
+
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight;
+
+    for (let i = 0; i < count; i++) {
+
+        const dot = document.createElement("div");
+
+        const size = Math.random() * 10 + 6;
+
+        dot.style.position = "fixed";
+        dot.style.left = x + "px";
+        dot.style.top = y + "px";
+
+        dot.style.width = size + "px";
+        dot.style.height = size + "px";
+
+        dot.style.borderRadius = "50%";
+        dot.style.background = colors[Math.floor(Math.random()*colors.length)];
+
+        dot.style.zIndex = "9999";
+        dot.style.pointerEvents = "none";
+
+        document.body.appendChild(dot);
+
+        let posX = x;
+        let posY = y;
+
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 120 + 60;
+
+        const dx = Math.cos(angle) * velocity;
+        const dy = Math.sin(angle) * velocity;
+
+        let life = 0;
+
+        const anim = setInterval(() => {
+
+            posX += dx * 0.03;
+            posY += dy * 0.03;
+
+            dot.style.left = posX + "px";
+            dot.style.top = posY + "px";
+
+            life++;
+
+            if (life > 30) {
+                clearInterval(anim);
+                dot.remove();
+            }
+
+        }, 16);
+    }
+}
+
+/* ==========================
+   BALLOON
+========================== */
+
+function createBalloon() {
+
+    const b = document.createElement("div");
+
+    b.style.position = "fixed";
+    b.style.left = Math.random() * window.innerWidth + "px";
+    b.style.bottom = "-60px";
+
+    const size = 25 + Math.random() * 10;
+
+    b.style.width = size + "px";
+    b.style.height = size + "px";
+
+    b.style.borderRadius = "50%";
+    b.style.background = ["red","blue","green","yellow","pink"][Math.floor(Math.random()*5)];
+
+    b.style.zIndex = "9999";
+    b.style.pointerEvents = "none";
+
+    document.body.appendChild(b);
+
+    balloons.push(b);
+
+    let y = -60;
+
+    const anim = setInterval(() => {
+
+        y += 2;
+        b.style.bottom = y + "px";
+
+        if (y > window.innerHeight + 100) {
+            clearInterval(anim);
+            b.remove();
+            balloons = balloons.filter(x => x !== b);
+        }
+
+    }, 20);
+}
+
+/* ==========================
+   RESET GAME (IMPORTANT FIX)
+========================== */
+
+btn.addEventListener("click", () => {
+
+    board = ["","","","","","","","",""];
+
+    currentPlayer = "X";
+    gameActive = true;
+    gameStarted = false;
+
+    stopCelebration();
+
+    winnerSound.pause();
+    winnerSound.currentTime = 0;
+    audioLock = false;
+
+    player1Box.textContent = "Player 1";
+    player2Box.textContent = "Player 2";
+
+    player1Box.classList.remove("winner-box","draw-box");
+    player2Box.classList.remove("winner-box","draw-box");
+
+    btn.textContent = "Start Game";
+
+    renderBoard();
+});
+
+/* ==========================
+   SAFETY CLEANUP
+========================== */
+
+window.addEventListener("pagehide", () => {
+    tapSound.pause();
+    winnerSound.pause();
+    stopCelebration();
+    audioLock = false;
+});
+</script>
+    <!-- =====================================
+         END OF PART 2
+    ====================================== -->
+
+    
+
+</body>
+
+</html>
